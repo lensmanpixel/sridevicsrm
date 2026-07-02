@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Sridevi Women's Hostel — PG Hostel Management CRM: tenants, rooms & beds, monthly billing, payments, dues, reports, charts, Excel/CSV export, backup & restore." />
+<title>Sridevi Women's Hostel — PG CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#12313B; --ink-soft:#3E5A63; --muted:#7A8F95;
+  --paper:#F1F4F3; --card:#FFFFFF; --line:#DDE6E4;
+  --teal:#0E7C7B; --teal-deep:#0A5C5B; --teal-tint:#E3F1F0;
+  --marigold:#E8A13C; --marigold-tint:#FBF0DC;
+  --good:#178A50; --good-tint:#E3F3EA;
+  --warn:#C77D0A; --warn-tint:#FBF0DC;
+  --bad:#C43D3D;  --bad-tint:#FAE7E7;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --shadow:0 2px 10px rgba(18,49,59,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;font-size:14.5px}
+h1,h2,h3,.display{font-family:'Archivo',system-ui,sans-serif;letter-spacing:-.01em}
+button{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.topbar{background:var(--ink);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--teal-deep));display:grid;place-items:center;font-family:'Archivo';font-weight:800;font-size:17px;color:#fff;border:1px solid rgba(255,255,255,.18)}
+.brand h1{font-size:1.15rem;font-weight:700;color:#fff}
+.brand small{display:block;font-family:'Inter';font-size:.72rem;color:#A9C4C2;font-weight:400;letter-spacing:.04em}
+.top-meta{text-align:right;font-size:.75rem;color:#A9C4C2}
+.top-meta b{display:block;color:#fff;font-size:.85rem}
+.savedot{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:#A9C4C2}
+.savedot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 6px var(--good)}
+
+/* ---------- tabs ---------- */
+nav.tabs{position:sticky;top:0;z-index:50;background:#fff;border-bottom:2px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 12px}
+nav.tabs button{flex:0 0 auto;padding:13px 18px;border:0;background:none;cursor:pointer;font-size:.86rem;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;transition:.15s;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.active{color:var(--teal-deep);border-bottom-color:var(--teal)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 70px}
+.tabpane{display:none}.tabpane.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- cards / KPI ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.kpi:hover{transform:translateY(-2px)}
+.kpi .v{font-family:'Archivo';font-weight:800;font-size:1.45rem;line-height:1.15}
+.kpi .l{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-top:2px}
+.kpi .s{font-size:.72rem;color:var(--ink-soft);margin-top:4px}
+.kpi.green{border-left-color:var(--good)} .kpi.amber{border-left-color:var(--warn)}
+.kpi.red{border-left-color:var(--bad)} .kpi.gold{border-left-color:var(--marigold)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+.sec-title{font-size:1rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sec-title .hint{font-size:.72rem;color:var(--muted);font-weight:500}
+
+/* ---------- forms & buttons ---------- */
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);font:inherit;font-size:.86rem;background:#fff;color:var(--ink);outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);display:block;margin-bottom:4px}
+.field{margin-bottom:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.frow{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:var(--r-sm);padding:9px 16px;font-size:.84rem;font-weight:600;cursor:pointer;transition:.15s;background:var(--teal);color:#fff}
+.btn:hover{background:var(--teal-deep)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--marigold);color:#3B2A08}.btn.gold:hover{filter:brightness(.95)}
+.btn.ghost{background:#fff;color:var(--ink-soft);border:1px solid var(--line)}.btn.ghost:hover{background:var(--paper);color:var(--ink)}
+.btn.danger{background:var(--bad)}.btn.danger:hover{background:#A32E2E}
+.btn.sm{padding:5px 10px;font-size:.74rem;border-radius:6px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{background:var(--teal-tint);color:var(--teal-deep);text-align:left;padding:10px 12px;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;position:sticky;top:0}
+tbody td{padding:9px 12px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tbody tr:hover{background:#F7FAF9}
+tfoot td{padding:10px 12px;border-top:2px solid var(--ink);font-weight:700;background:#FBFCFC}
+.right{text-align:right}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.b-paid{background:var(--good-tint);color:var(--good)}
+.b-partial{background:var(--warn-tint);color:var(--warn)}
+.b-pending{background:var(--bad-tint);color:var(--bad)}
+.b-vacated{background:#EEF0F0;color:var(--muted)}
+.money-pos{color:var(--good);font-weight:600}.money-neg{color:var(--bad);font-weight:600}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.78rem;transition:.15s}
+.icon-btn:hover{border-color:var(--teal);color:var(--teal-deep)}
+.icon-btn.del:hover{border-color:var(--bad);color:var(--bad)}
+.history-row td{background:#FBFCFC;padding:0!important}
+.history-inner{padding:12px 16px}
+.history-inner table{font-size:.78rem}
+.empty{padding:34px;text-align:center;color:var(--muted);font-size:.86rem}
+
+/* ---------- filter bar ---------- */
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.filterbar .field{margin:0;min-width:130px;flex:1 1 130px;max-width:260px}
+.filterbar .search{flex:2 1 220px;max-width:360px}
+
+/* ---------- rooms ---------- */
+.roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.roomcard{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow);position:relative;cursor:pointer;transition:.15s}
+.roomcard:hover{box-shadow:0 4px 18px rgba(18,49,59,.12);transform:translateY(-1px)}
+.roomcard h3{font-size:1.05rem}
+.roomcard .cap{font-size:.72rem;color:var(--muted)}
+.beds{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.bed{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:.6rem;color:var(--muted)}
+.bed.full{background:var(--teal);border-color:var(--teal-deep);color:#fff}
+.bed.due{background:var(--marigold);border-color:#C4831F;color:#3B2A08}
+.roomcard .occ-list{font-size:.72rem;color:var(--ink-soft);line-height:1.6;max-height:88px;overflow:auto}
+.roomcard .tag{position:absolute;top:12px;right:12px;font-size:.64rem;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag.free{background:var(--good-tint);color:var(--good)} .tag.fullr{background:#EEF0F0;color:var(--muted)}
+
+/* ---------- charts ---------- */
+.chartbox{position:relative;height:280px}
+@media(max-width:560px){.chartbox{height:230px}}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(18,49,59,.45);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:30px 14px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--r-lg);max-width:560px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-h h3{font-size:1rem}
+.modal-b{padding:20px}
+.modal-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.x{border:0;background:var(--paper);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.95rem;color:var(--ink-soft)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toastmsg{background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:.82rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .2s ease;pointer-events:auto}
+.toastmsg.err{background:var(--bad)} .toastmsg.ok{background:var(--good)}
+
+/* ---------- print ---------- */
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:10mm;font-size:11px}
+  #printArea h2{font-size:16px;margin-bottom:2px}
+  #printArea .psub{font-size:10px;color:#444;margin-bottom:10px}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea th,#printArea td{border:1px solid #999;padding:4px 6px;text-align:left}
+  #printArea th{background:#eee}
+  #printArea .right{text-align:right}
+}
+footer{text-align:center;font-size:.7rem;color:var(--muted);padding:16px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+@media(max-width:560px){
+  .topbar{padding:10px 14px}
+  .brand h1{font-size:1rem}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi .v{font-size:1.15rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">SW</div>
+    <div>
+      <h1>Sridevi Women's Hostel</h1>
+      <small>PG MANAGEMENT · BILLING · DUES</small>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <span class="savedot" id="saveState">Auto-saved</span>
+    <div class="top-meta"><b id="todayLbl"></b><span id="fyLbl"></span></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="dash" class="active">📊 Dashboard</button>
+  <button data-tab="tenants">👤 Tenants</button>
+  <button data-tab="payments">💰 Payments</button>
+  <button data-tab="rooms">🚪 Rooms</button>
+  <button data-tab="reports">📄 Reports</button>
+  <button data-tab="backup">🗄️ Backup</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="tabpane active" id="pane-dash">
+    <div class="kpis" id="kpiGrid"></div>
+    <div class="grid2" style="margin-bottom:16px">
+      <div class="card"><div class="sec-title">Payment status</div><div class="chartbox"><canvas id="chStatus"></canvas></div></div>
+      <div class="card"><div class="sec-title">Monthly collection vs billed</div><div class="chartbox"><canvas id="chMonthly"></canvas></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="sec-title">Top pending dues <span class="hint">highest balances</span></div><div class="chartbox"><canvas id="chDues"></canvas></div></div>
+      <div class="card">
+        <div class="sec-title">Recent payments <span class="hint">last 8</span></div>
+        <div class="table-wrap" style="border:0"><table><thead><tr><th>Date</th><th>Tenant</th><th>For month</th><th class="right">Amount</th></tr></thead><tbody id="recentPayBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TENANTS ================= -->
+  <section class="tabpane" id="pane-tenants">
+    <div class="filterbar">
+      <div class="field search"><label>Search</label><input id="tSearch" type="search" placeholder="Name, phone, room…"></div>
+      <div class="field"><label>Room</label><select id="tRoomF"><option value="all">All rooms</option></select></div>
+      <div class="field"><label>Status</label><select id="tStatusF">
+        <option value="all">All</option><option value="Paid">Paid</option><option value="Partial">Partial</option><option value="Pending">Pending</option><option value="Vacated">Vacated</option>
+      </select></div>
+      <div class="field"><label>Sort</label><select id="tSort">
+        <option value="room">Room no.</option><option value="name">Name A–Z</option>
+        <option value="bal-desc">Balance ↓</option><option value="bal-asc">Balance ↑</option>
+      </select></div>
+      <button class="btn" id="btnAddTenant">＋ Add tenant</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Name</th><th>Room</th><th>Reg.</th><th>Phone</th><th class="right">Rent</th><th class="right">Billed</th><th class="right">Paid</th><th class="right">Balance</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="tenantBody"></tbody>
+        <tfoot id="tenantFoot"></tfoot>
+      </table>
+      <div class="empty" id="tenantEmpty" style="display:none">No tenants match these filters.</div>
+    </div>
+    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">▸ Click ▶ to expand a tenant's bill &amp; payment history.</p>
+  </section>
+
+  <!-- ================= PAYMENTS ================= -->
+  <section class="tabpane" id="pane-payments">
+    <div class="grid2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="sec-title">Record a payment</div>
+        <div class="field"><label>Tenant *</label><select id="pTenant"></select></div>
+        <div class="frow">
+          <div class="field"><label>Amount (₹) *</label><input id="pAmount" type="number" min="1" step="50" placeholder="e.g. 5500"></div>
+          <div class="field"><label>Payment date *</label><input id="pDate" type="date"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>Applies to month *</label><input id="pMonth" type="month"></div>
+          <div class="field"><label>Mode</label><select id="pMode"><option>Cash</option><option>UPI / PhonePe</option><option>Bank transfer</option><option>Other</option></select></div>
+        </div>
+        <div class="field"><label>Note</label><input id="pNote" placeholder="Optional remark"></div>
+        <div id="pBalanceHint" style="font-size:.78rem;color:var(--ink-soft);margin-bottom:10px"></div>
+        <button class="btn" id="btnAddPayment">Save payment</button>
+      </div>
+      <div class="card">
+        <div class="sec-title">Monthly billing</div>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-bottom:12px">Raise monthly rent bills for all <b>active</b> tenants. Already-billed tenants are safely skipped.</p>
+        <div class="frow">
+          <div class="field"><label>Bill month</label><input id="billMonth" type="month"></div>
+          <div class="field" style="display:flex;align-items:flex-end"><button class="btn gold" id="btnGenBills" style="width:100%">Generate bills</button></div>
+        </div>
+        <div id="billSummary" style="font-size:.8rem;color:var(--ink-soft);margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">Payment history
+        <span><select id="payMonthF" style="width:auto;padding:6px 10px;font-size:.8rem"></select></span>
+      </div>
+      <div class="table-wrap" style="border:0">
+        <table><thead><tr><th>Date</th><th>Tenant</th><th>Room</th><th>For month</th><th>Mode</th><th>Note</th><th class="right">Amount</th><th></th></tr></thead>
+        <tbody id="payBody"></tbody><tfoot id="payFoot"></tfoot></table>
+        <div class="empty" id="payEmpty" style="display:none">No payments recorded yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROOMS ================= -->
+  <section class="tabpane" id="pane-rooms">
+    <div class="kpis" id="roomKpis"></div>
+    <div class="sec-title">Room map
+      <span class="btnrow">
+        <span class="hint" style="align-self:center">■ teal = clear · ■ gold = has dues · ▢ = vacant</span>
+        <button class="btn sm" id="btnAddRoom">＋ Add room</button>
+      </span>
+    </div>
+    <div class="roomgrid" id="roomGrid"></div>
+  </section>
+
+  <!-- ================= REPORTS ================= -->
+  <section class="tabpane" id="pane-reports">
+    <div class="card" style="margin-bottom:16px">
+      <div class="sec-title">Build a report</div>
+      <div class="filterbar" style="margin-bottom:0">
+        <div class="field"><label>Report type</label><select id="rType">
+          <option value="monthly">Monthly statement</option>
+          <option value="yearly">Yearly summary</option>
+          <option value="paid">Paid — fully settled</option>
+          <option value="pending">Pending / balance dues</option>
+          <option value="all">All tenants — full</option>
+          <option value="payments">Payments register</option>
+        </select></div>
+        <div class="field" id="rMonthWrap"><label>Month</label><input id="rMonth" type="month"></div>
+        <div class="field" id="rYearWrap" style="display:none"><label>Year</label><select id="rYear"></select></div>
+        <div class="field" style="flex:0"><label>&nbsp;</label><button class="btn" id="btnRunReport">Generate</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title"><span id="rTitle">Select report type and click Generate</span>
+        <span class="btnrow">
+          <button class="btn sm gold" id="btnRepXlsx">⬇ Excel</button>
+          <button class="btn sm ghost" id="btnRepCsv">⬇ CSV</button>
+          <button class="btn sm ghost" id="btnRepPrint">🖨 Print</button>
+        </span>
+      </div>
+      <div class="table-wrap" style="border:0" id="reportTableWrap"><div class="empty">Click "Generate" to build a report.</div></div>
+    </div>
+  </section>
+
+  <!-- ================= BACKUP ================= -->
+  <section class="tabpane" id="pane-backup">
+    <div class="grid3">
+      <div class="card">
+        <div class="sec-title">💾 Backup</div>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-bottom:12px">Download the entire database as one JSON file.</p>
+        <button class="btn" id="btnBackup">Download backup (.json)</button>
+      </div>
+      <div class="card">
+        <div class="sec-title">♻️ Restore</div>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-bottom:12px">Restore from a backup JSON file. This <b>replaces</b> current data.</p>
+        <input type="file" id="restoreFile" accept=".json" style="margin-bottom:10px">
+        <button class="btn gold" id="btnRestore">Restore from file</button>
+      </div>
+      <div class="card">
+        <div class="sec-title">⚠️ Danger zone</div>
+        <p style="font-size:.82rem;color:var(--ink-soft);margin-bottom:12px">Reload sample data or wipe everything.</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="btnSample">Load sample data</button>
+          <button class="btn danger" id="btnWipe">Erase all data</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="sec-title">About storage</div>
+      <p style="font-size:.82rem;color:var(--ink-soft)">Everything is saved automatically to this browser's local storage. No server needed. Data stays on this device only — use Backup to transfer. Clearing browser data erases CRM data, so back up regularly.</p>
+    </div>
+  </section>
+</div>
+
+<!-- Tenant modal -->
+<div class="overlay" id="ovTenant"><div class="modal">
+  <div class="modal-h"><h3 id="tmTitle">Add tenant</h3><button class="x" data-close="ovTenant">✕</button></div>
+  <div class="modal-b">
+    <input type="hidden" id="tmId">
+    <div class="frow">
+      <div class="field"><label>Full name *</label><input id="tmName" placeholder="e.g. K. Lakshmi"></div>
+      <div class="field"><label>Phone</label><input id="tmPhone" type="tel" placeholder="10-digit mobile"></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>Room *</label><select id="tmRoom"></select></div>
+      <div class="field"><label>Reg. / page no.</label><input id="tmReg" placeholder="Register page"></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>Monthly rent (₹) *</label><input id="tmRent" type="number" min="1" step="100" placeholder="5500"></div>
+      <div class="field"><label>Opening due (₹)</label><input id="tmOldDue" type="number" min="0" step="50" value="0"></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>Join date</label><input id="tmJoin" type="date"></div>
+      <div class="field"><label>Status</label><select id="tmStatus"><option value="active">Active</option><option value="vacated">Vacated</option></select></div>
+    </div>
+    <div class="field"><label>Remarks</label><input id="tmRemarks" placeholder="e.g. DoJ 22nd May"></div>
+  </div>
+  <div class="modal-f"><button class="btn ghost" data-close="ovTenant">Cancel</button><button class="btn" id="tmSave">Save tenant</button></div>
+</div></div>
+
+<!-- Room modal -->
+<div class="overlay" id="ovRoom"><div class="modal" style="max-width:420px">
+  <div class="modal-h"><h3 id="rmTitle">Add room</h3><button class="x" data-close="ovRoom">✕</button></div>
+  <div class="modal-b">
+    <input type="hidden" id="rmOld">
+    <div class="frow">
+      <div class="field"><label>Room number *</label><input id="rmNo" placeholder="e.g. 305"></div>
+      <div class="field"><label>Beds (capacity) *</label><input id="rmCap" type="number" min="1" max="12" value="4"></div>
+    </div>
+  </div>
+  <div class="modal-f">
+    <button class="btn danger" id="rmDelete" style="margin-right:auto;display:none">Delete room</button>
+    <button class="btn ghost" data-close="ovRoom">Cancel</button><button class="btn" id="rmSave">Save room</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+<footer>Sridevi Women's Hostel CRM · single-file app · data lives in this browser · <span id="footCount"></span></footer>
+
+<script>
+"use strict";
+/* ============================================================
+   DATA LAYER
+============================================================ */
+const LS_KEY="sridevi_pgcrm_v3";
+const SEED={"tenants":[{"id":1,"name":"B.Kalyani","phone":"","room":"1","regNo":"250","rent":5500,"openingDue":500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":2,"name":"M.Pooja","phone":"","room":"1","regNo":"287","rent":5500,"openingDue":11000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":3,"name":"Rajasree","phone":"","room":"1","regNo":"19","rent":5500,"openingDue":3500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":4,"name":"S.Sai lakshmi","phone":"","room":"1","regNo":"12","rent":5500,"openingDue":2500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 22ND May"},{"id":5,"name":"B.Sushma","phone":"","room":"3","regNo":"265","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":6,"name":"S.Suguna","phone":"","room":"3","regNo":"164","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":7,"name":"Vasantha","phone":"","room":"3","regNo":"313","rent":5500,"openingDue":9200,"joinDate":"2026-07-01","status":"active","remarks":"DOJ 12th March"},{"id":8,"name":"M.Lavanya","phone":"","room":"4","regNo":"305","rent":5500,"openingDue":13500,"joinDate":"2026-07-01","status":"active","remarks":"DOJ 6th Feb"},{"id":9,"name":"G.Nikitha","phone":"","room":"4","regNo":"243","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":10,"name":"S.VenkataPrasanna","phone":"","room":"4","regNo":"248","rent":5500,"openingDue":1000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":11,"name":"K.Nutana","phone":"","room":"4","regNo":"247","rent":5500,"openingDue":7700,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":12,"name":"P.Swathi","phone":"","room":"100","regNo":"22","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":13,"name":"P.Surekha","phone":"","room":"100","regNo":"21","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":14,"name":"Godavari","phone":"","room":"100","regNo":"199","rent":5500,"openingDue":2000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":15,"name":"V.Divya","phone":"","room":"100","regNo":"298","rent":5500,"openingDue":13500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 1st Feb"},{"id":16,"name":"Dr Bhanu sri","phone":"","room":"101","regNo":"319","rent":5500,"openingDue":11000,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 31st March"},{"id":17,"name":"L.Sneha","phone":"","room":"101","regNo":"316","rent":5500,"openingDue":1500,"joinDate":"2026-07-01","status":"active","remarks":"DOj 29th March"},{"id":18,"name":"T.Ramyasri","phone":"","room":"101","regNo":"208","rent":5500,"openingDue":10000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":19,"name":"N.Nikitha","phone":"","room":"101","regNo":"302","rent":5500,"openingDue":3500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 5th Feb"},{"id":20,"name":"K.Navya","phone":"","room":"101","regNo":"194","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":21,"name":"K.Sandhya","phone":"","room":"102","regNo":"322","rent":5500,"openingDue":4500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 5th April"},{"id":22,"name":"Anjali","phone":"","room":"102","regNo":"268","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":23,"name":"Sharon","phone":"","room":"102","regNo":"229","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":24,"name":"E.Venneala","phone":"","room":"102","regNo":"186","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":25,"name":"Pavani","phone":"","room":"102","regNo":"257","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":26,"name":"Ch Saidivya","phone":"","room":"103","regNo":"271","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":27,"name":"Sashirekharana","phone":"","room":"103","regNo":"256","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 7th March"},{"id":28,"name":"T Sudha","phone":"","room":"103","regNo":"307","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 13th Feb"},{"id":29,"name":"Dr Bhanusri","phone":"","room":"103","regNo":"319","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":30,"name":"K.Nandini","phone":"","room":"103","regNo":"7","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":31,"name":"B.Vennela","phone":"","room":"103","regNo":"8","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 11th May"},{"id":32,"name":"Sandhya","phone":"","room":"104","regNo":"299","rent":5500,"openingDue":15800,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":33,"name":"K.Bhumika","phone":"","room":"104","regNo":"321","rent":6000,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":"4th April"},{"id":34,"name":"K.Bhagyamma","phone":"","room":"104","regNo":"6","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":"7th May"},{"id":35,"name":"Nirosha","phone":"","room":"105","regNo":"326","rent":5500,"openingDue":6500,"joinDate":"2026-07-01","status":"active","remarks":"11th Apr"},{"id":36,"name":"Srujana","phone":"","room":"105","regNo":"310","rent":5500,"openingDue":9000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":37,"name":"Lavanya","phone":"","room":"105","regNo":"221","rent":5500,"openingDue":8000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":38,"name":"B Renuka","phone":"","room":"105","regNo":"280","rent":5500,"openingDue":9500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":39,"name":"N.Swapna","phone":"","room":"106","regNo":"155","rent":5500,"openingDue":11000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":40,"name":"K.Sandhya Rani","phone":"","room":"106","regNo":"289","rent":5500,"openingDue":3750,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":41,"name":"N.Neha","phone":"","room":"106","regNo":"143","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":42,"name":"K.Satyavathi","phone":"","room":"106","regNo":"241","rent":5500,"openingDue":7300,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":43,"name":"I.Kanakanjali","phone":"","room":"107","regNo":"244","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":44,"name":"R.Ramadevi","phone":"","room":"107","regNo":"16","rent":5500,"openingDue":3500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":45,"name":"Renuka","phone":"","room":"107","regNo":"23","rent":5500,"openingDue":500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":46,"name":"Gayatri","phone":"","room":"108","regNo":"211","rent":5500,"openingDue":600,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":47,"name":"B.Savitha","phone":"","room":"108","regNo":"274","rent":5500,"openingDue":6000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":48,"name":"Sai Sanjana","phone":"","room":"108","regNo":"232","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":49,"name":"D.Harshavardhani","phone":"","room":"108","regNo":"300","rent":5500,"openingDue":2500,"joinDate":"2026-07-01","status":"active","remarks":"New 2nd Feb"},{"id":50,"name":"M.Deepika","phone":"","room":"108","regNo":"301","rent":5500,"openingDue":500,"joinDate":"2026-07-01","status":"active","remarks":"New 2nd Feb"},{"id":51,"name":"D.Aswitha","phone":"","room":"201","regNo":"317","rent":5500,"openingDue":10550,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 29th March"},{"id":52,"name":"M S Triveni","phone":"","room":"201","regNo":"181","rent":5500,"openingDue":9500,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":53,"name":"Tulasi","phone":"","room":"201","regNo":"312","rent":5500,"openingDue":6500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 8th March"},{"id":54,"name":"Jagadeeswari","phone":"","room":"201","regNo":"314","rent":5500,"openingDue":750,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 14th March"},{"id":55,"name":"V.Bhuli bai","phone":"","room":"204","regNo":"","rent":6000,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":"5th June DoJ"},{"id":56,"name":"Navitha","phone":"","room":"204","regNo":"294","rent":6000,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":57,"name":"R.Priyanka","phone":"","room":"206","regNo":"","rent":5500,"openingDue":1000,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":58,"name":"G.Mounika Reddy","phone":"","room":"205","regNo":"328","rent":6000,"openingDue":3000,"joinDate":"2026-07-01","status":"active","remarks":"15th April"},{"id":59,"name":"Ankitha","phone":"","room":"208","regNo":"","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":60,"name":"V.Divya","phone":"","room":"209","regNo":"298","rent":6000,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":61,"name":"Chinmai Gowri","phone":"","room":"209","regNo":"277","rent":6000,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":"4 sharing"},{"id":62,"name":"Neelima","phone":"","room":"209","regNo":"261","rent":6000,"openingDue":6000,"joinDate":"2026-07-01","status":"active","remarks":"4 sharing"},{"id":63,"name":"G.Bhavani","phone":"","room":"300","regNo":"10","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":64,"name":"V.Bhavani Lakshmi","phone":"","room":"300","regNo":"330","rent":7500,"openingDue":6250,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":65,"name":"G Bhava keerti","phone":"","room":"300","regNo":"331","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":"17th April"},{"id":66,"name":"B.Lavanya","phone":"","room":"301","regNo":"13","rent":5500,"openingDue":6000,"joinDate":"2026-07-01","status":"active","remarks":"26th May DoJ"},{"id":67,"name":"K. Chandhana","phone":"","room":"301","regNo":"","rent":5500,"openingDue":5500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 31st May"},{"id":68,"name":"Akhila","phone":"","room":"301","regNo":"11","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":69,"name":"G.Sadhana","phone":"","room":"301","regNo":"336","rent":5500,"openingDue":4250,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":70,"name":"G.Kanaka Lakshmi","phone":"","room":"302","regNo":"285","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":71,"name":"D.Nikitha","phone":"","room":"302","regNo":"9","rent":5500,"openingDue":8000,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 11th May"},{"id":72,"name":"Revathi","phone":"","room":"303","regNo":"24","rent":5500,"openingDue":0,"joinDate":"2026-07-01","status":"active","remarks":""},{"id":73,"name":"A.Priyanka","phone":"","room":"303","regNo":"295","rent":5500,"openingDue":2500,"joinDate":"2026-07-01","status":"active","remarks":"DoJ 5th Jan 26"}],"rooms":[{"no":"1","capacity":4},{"no":"3","capacity":3},{"no":"4","capacity":4},{"no":"100","capacity":4},{"no":"101","capacity":5},{"no":"102","capacity":5},{"no":"103","capacity":6},{"no":"104","capacity":3},{"no":"105","capacity":4},{"no":"106","capacity":4},{"no":"107","capacity":3},{"no":"108","capacity":5},{"no":"201","capacity":4},{"no":"204","capacity":2},{"no":"205","capacity":1},{"no":"206","capacity":1},{"no":"208","capacity":1},{"no":"209","capacity":4},{"no":"300","capacity":3},{"no":"301","capacity":4},{"no":"302","capacity":2},{"no":"303","capacity":2}],"bills":[{"id":1,"tenantId":1,"month":"2026-07","amount":5500},{"id":2,"tenantId":2,"month":"2026-07","amount":5500},{"id":3,"tenantId":3,"month":"2026-07","amount":5500},{"id":4,"tenantId":4,"month":"2026-07","amount":5500},{"id":5,"tenantId":5,"month":"2026-07","amount":5500},{"id":6,"tenantId":6,"month":"2026-07","amount":5500},{"id":7,"tenantId":7,"month":"2026-07","amount":5500},{"id":8,"tenantId":8,"month":"2026-07","amount":5500},{"id":9,"tenantId":9,"month":"2026-07","amount":5500},{"id":10,"tenantId":10,"month":"2026-07","amount":5500},{"id":11,"tenantId":11,"month":"2026-07","amount":5500},{"id":12,"tenantId":12,"month":"2026-07","amount":5500},{"id":13,"tenantId":13,"month":"2026-07","amount":5500},{"id":14,"tenantId":14,"month":"2026-07","amount":5500},{"id":15,"tenantId":15,"month":"2026-07","amount":5500},{"id":16,"tenantId":16,"month":"2026-07","amount":5500},{"id":17,"tenantId":17,"month":"2026-07","amount":5500},{"id":18,"tenantId":18,"month":"2026-07","amount":5500},{"id":19,"tenantId":19,"month":"2026-07","amount":5500},{"id":20,"tenantId":20,"month":"2026-07","amount":5500},{"id":21,"tenantId":21,"month":"2026-07","amount":5500},{"id":22,"tenantId":22,"month":"2026-07","amount":5500},{"id":23,"tenantId":23,"month":"2026-07","amount":5500},{"id":24,"tenantId":24,"month":"2026-07","amount":5500},{"id":25,"tenantId":25,"month":"2026-07","amount":5500},{"id":26,"tenantId":26,"month":"2026-07","amount":5500},{"id":27,"tenantId":27,"month":"2026-07","amount":5500},{"id":28,"tenantId":28,"month":"2026-07","amount":5500},{"id":29,"tenantId":29,"month":"2026-07","amount":5500},{"id":30,"tenantId":30,"month":"2026-07","amount":5500},{"id":31,"tenantId":31,"month":"2026-07","amount":5500},{"id":32,"tenantId":32,"month":"2026-07","amount":5500},{"id":33,"tenantId":33,"month":"2026-07","amount":6000},{"id":34,"tenantId":34,"month":"2026-07","amount":5500},{"id":35,"tenantId":35,"month":"2026-07","amount":5500},{"id":36,"tenantId":36,"month":"2026-07","amount":5500},{"id":37,"tenantId":37,"month":"2026-07","amount":5500},{"id":38,"tenantId":38,"month":"2026-07","amount":5500},{"id":39,"tenantId":39,"month":"2026-07","amount":5500},{"id":40,"tenantId":40,"month":"2026-07","amount":5500},{"id":41,"tenantId":41,"month":"2026-07","amount":5500},{"id":42,"tenantId":42,"month":"2026-07","amount":5500},{"id":43,"tenantId":43,"month":"2026-07","amount":5500},{"id":44,"tenantId":44,"month":"2026-07","amount":5500},{"id":45,"tenantId":45,"month":"2026-07","amount":5500},{"id":46,"tenantId":46,"month":"2026-07","amount":5500},{"id":47,"tenantId":47,"month":"2026-07","amount":5500},{"id":48,"tenantId":48,"month":"2026-07","amount":5500},{"id":49,"tenantId":49,"month":"2026-07","amount":5500},{"id":50,"tenantId":50,"month":"2026-07","amount":5500},{"id":51,"tenantId":51,"month":"2026-07","amount":5500},{"id":52,"tenantId":52,"month":"2026-07","amount":5500},{"id":53,"tenantId":53,"month":"2026-07","amount":5500},{"id":54,"tenantId":54,"month":"2026-07","amount":5500},{"id":55,"tenantId":55,"month":"2026-07","amount":6000},{"id":56,"tenantId":56,"month":"2026-07","amount":6000},{"id":57,"tenantId":57,"month":"2026-07","amount":5500},{"id":58,"tenantId":58,"month":"2026-07","amount":6000},{"id":59,"tenantId":59,"month":"2026-07","amount":5500},{"id":60,"tenantId":60,"month":"2026-07","amount":6000},{"id":61,"tenantId":61,"month":"2026-07","amount":6000},{"id":62,"tenantId":62,"month":"2026-07","amount":6000},{"id":63,"tenantId":63,"month":"2026-07","amount":5500},{"id":64,"tenantId":64,"month":"2026-07","amount":7500},{"id":65,"tenantId":65,"month":"2026-07","amount":5500},{"id":66,"tenantId":66,"month":"2026-07","amount":5500},{"id":67,"tenantId":67,"month":"2026-07","amount":5500},{"id":68,"tenantId":68,"month":"2026-07","amount":5500},{"id":69,"tenantId":69,"month":"2026-07","amount":5500},{"id":70,"tenantId":70,"month":"2026-07","amount":5500},{"id":71,"tenantId":71,"month":"2026-07","amount":5500},{"id":72,"tenantId":72,"month":"2026-07","amount":5500},{"id":73,"tenantId":73,"month":"2026-07","amount":5500}],"payments":[]};
+
+let db=loadDB();
+function loadDB(){
+  try{ const r=localStorage.getItem(LS_KEY); if(r){const d=JSON.parse(r); if(d&&Array.isArray(d.tenants)&&Array.isArray(d.bills)&&Array.isArray(d.payments)&&Array.isArray(d.rooms)) return d;} }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  const el=$("saveState"); el.textContent="Saving…";
+  saveTimer=setTimeout(()=>{ try{localStorage.setItem(LS_KEY,JSON.stringify(db));el.textContent="Auto-saved";}catch(e){el.textContent="Save failed";toast("Storage full or blocked","err");}},120);
+}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const INR=n=>{n=Math.round(Number(n)||0);return(n<0?"-":"")+"₹"+Math.abs(n).toLocaleString("en-IN")};
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const thisMonth=()=>todayISO().slice(0,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtMonth=ym=>{if(!ym)return"—";const[y,m]=ym.split("-");return MN[+m-1]+" "+y};
+const fmtDate=d=>{if(!d)return"—";const x=new Date(d+"T00:00:00");return isNaN(x)?d:x.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})};
+const nextId=arr=>arr.length?Math.max(...arr.map(x=>+x.id||0))+1:1;
+const getTenant=id=>db.tenants.find(t=>t.id===+id);
+
+function tenantBilled(t){return(+t.openingDue||0)+db.bills.filter(b=>b.tenantId===t.id).reduce((s,b)=>s+(+b.amount||0),0)}
+function tenantPaid(t){return db.payments.filter(p=>p.tenantId===t.id).reduce((s,p)=>s+(+p.amount||0),0)}
+function tenantBalance(t){return tenantBilled(t)-tenantPaid(t)}
+function tenantStatus(t){
+  if(t.status==="vacated"&&tenantBalance(t)<=0)return"Vacated";
+  const bal=tenantBalance(t);if(bal<=0)return"Paid";
+  return tenantPaid(t)>0?"Partial":"Pending";
+}
+function billFor(t,ym){return db.bills.filter(b=>b.tenantId===t.id&&b.month===ym).reduce((s,b)=>s+(+b.amount||0),0)}
+function paidFor(t,ym){return db.payments.filter(p=>p.tenantId===t.id&&p.month===ym).reduce((s,p)=>s+(+p.amount||0),0)}
+function allMonths(){const set=new Set([...db.bills.map(b=>b.month),...db.payments.map(p=>p.month)]);return[...set].filter(Boolean).sort()}
+function allYears(){return[...new Set(allMonths().map(m=>m.slice(0,4)))].sort()}
+function roomOccupants(no){return db.tenants.filter(t=>t.status==="active"&&String(t.room)===String(no))}
+
+function toast(msg,type="ok"){
+  const box=$("toast"),el=document.createElement("div");
+  el.className="toastmsg "+(type==="err"?"err":"ok");
+  el.textContent=msg;box.appendChild(el);
+  setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .3s";setTimeout(()=>el.remove(),350)},2800);
+}
+
+/* ============================================================
+   TABS
+============================================================ */
+$("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".tabpane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+b.dataset.tab));
+  renderAll();
+});
+
+/* ============================================================
+   MODALS
+============================================================ */
+function openModal(id){$(id).classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+document.querySelectorAll(".overlay").forEach(ov=>ov.addEventListener("click",e=>{if(e.target===ov)closeModal(ov.id)}));
+
+/* ============================================================
+   DASHBOARD
+============================================================ */
+let chStatus,chMonthly,chDues;
+
+function renderDashboard(){
+  const active=db.tenants.filter(t=>t.status==="active");
+  const totalTenants=active.length;
+  const totalBilled=active.reduce((s,t)=>s+tenantBilled(t),0);
+  const totalPaid=active.reduce((s,t)=>s+tenantPaid(t),0);
+  const totalPending=totalBilled-totalPaid;
+  const totalBeds=db.rooms.reduce((s,r)=>s+(+r.capacity||0),0);
+  const occupied=active.length;
+  const vacant=Math.max(0,totalBeds-occupied);
+  const paidCount=active.filter(t=>tenantBalance(t)<=0).length;
+  const pendingCount=totalTenants-paidCount;
+
+  $("kpiGrid").innerHTML=`
+    <div class="kpi" onclick="goTab('tenants')"><div class="v">${totalTenants}</div><div class="l">Active tenants</div><div class="s">${db.rooms.length} rooms · ${totalBeds} beds</div></div>
+    <div class="kpi green"><div class="v">${INR(totalPaid)}</div><div class="l">Total collected</div><div class="s">${paidCount} fully paid</div></div>
+    <div class="kpi red"><div class="v">${INR(totalPending)}</div><div class="l">Total pending</div><div class="s">${pendingCount} with balance</div></div>
+    <div class="kpi gold"><div class="v">${INR(totalBilled)}</div><div class="l">Total billed</div><div class="s">Opening dues + bills</div></div>
+    <div class="kpi amber" onclick="goTab('rooms')"><div class="v">${occupied} / ${totalBeds}</div><div class="l">Beds occupied</div><div class="s">${vacant} vacant beds</div></div>
+  `;
+
+  // Status pie
+  const paid=active.filter(t=>tenantStatus(t)==="Paid").length;
+  const partial=active.filter(t=>tenantStatus(t)==="Partial").length;
+  const pending=active.filter(t=>tenantStatus(t)==="Pending").length;
+  if(chStatus)chStatus.destroy();
+  chStatus=new Chart($("chStatus"),{type:"doughnut",data:{labels:["Paid","Partial","Pending"],datasets:[{data:[paid,partial,pending],backgroundColor:["#178A50","#E8A13C","#C43D3D"],borderWidth:2,borderColor:"#fff"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{font:{size:12}}}}}});
+
+  // Monthly bar
+  const months=allMonths().slice(-12);
+  const billedArr=months.map(m=>db.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0));
+  const paidArr=months.map(m=>db.payments.filter(p=>p.month===m).reduce((s,p)=>s+(+p.amount||0),0));
+  if(chMonthly)chMonthly.destroy();
+  chMonthly=new Chart($("chMonthly"),{type:"bar",data:{labels:months.map(fmtMonth),datasets:[{label:"Billed",data:billedArr,backgroundColor:"rgba(14,124,123,.25)",borderColor:"#0E7C7B",borderWidth:1.5},{label:"Collected",data:paidArr,backgroundColor:"rgba(23,138,80,.45)",borderColor:"#178A50",borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{callback:v=>INR(v)}}},plugins:{legend:{position:"bottom",labels:{font:{size:11}}}}}});
+
+  // Top dues bar
+  const dues=active.map(t=>({name:t.name,bal:tenantBalance(t)})).filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,10);
+  if(chDues)chDues.destroy();
+  chDues=new Chart($("chDues"),{type:"bar",data:{labels:dues.map(d=>d.name),datasets:[{label:"Balance due",data:dues.map(d=>d.bal),backgroundColor:"rgba(196,61,61,.3)",borderColor:"#C43D3D",borderWidth:1.5}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{callback:v=>INR(v)}}},plugins:{legend:{display:false}}}});
+
+  // Recent payments
+  const recent=[...db.payments].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,8);
+  $("recentPayBody").innerHTML=recent.length?recent.map(p=>{const t=getTenant(p.tenantId);return`<tr><td>${fmtDate(p.date)}</td><td>${esc(t?t.name:"?")}</td><td>${fmtMonth(p.month)}</td><td class="right money-pos">${INR(p.amount)}</td></tr>`}).join(""):`<tr><td colspan="4" class="empty">No payments yet</td></tr>`;
+}
+
+function goTab(name){
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
+  document.querySelectorAll(".tabpane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+name));
+  renderAll();
+}
+
+/* ============================================================
+   TENANTS
+============================================================ */
+let expandedTenant=null;
+
+function renderTenants(){
+  const q=($("tSearch").value||"").toLowerCase();
+  const rf=$("tRoomF").value;
+  const sf=$("tStatusF").value;
+  const sort=$("tSort").value;
+
+  // Populate room filter
+  const rooms=[...new Set(db.tenants.map(t=>t.room))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const curRF=$("tRoomF").value;
+  $("tRoomF").innerHTML='<option value="all">All rooms</option>'+rooms.map(r=>`<option value="${esc(r)}" ${r===curRF?"selected":""}>${esc(r)}</option>`).join("");
+
+  let list=db.tenants.filter(t=>{
+    if(q&&!t.name.toLowerCase().includes(q)&&!t.phone.includes(q)&&!String(t.room).includes(q)&&!String(t.regNo).toLowerCase().includes(q))return false;
+    if(rf!=="all"&&String(t.room)!==rf)return false;
+    if(sf!=="all"&&tenantStatus(t)!==sf)return false;
+    return true;
+  });
+
+  if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==="bal-desc")list.sort((a,b)=>tenantBalance(b)-tenantBalance(a));
+  else if(sort==="bal-asc")list.sort((a,b)=>tenantBalance(a)-tenantBalance(b));
+  else list.sort((a,b)=>String(a.room).localeCompare(String(b.room),undefined,{numeric:true})||a.name.localeCompare(b.name));
+
+  let tb=0,tp=0,tbl=0;
+  const tbody=$("tenantBody");
+  if(!list.length){tbody.innerHTML="";$("tenantEmpty").style.display="";$("tenantFoot").innerHTML="";return}
+  $("tenantEmpty").style.display="none";
+
+  let html="";
+  list.forEach((t,i)=>{
+    const billed=tenantBilled(t),paid=tenantPaid(t),bal=billed-paid,st=tenantStatus(t);
+    tb+=billed;tp+=paid;tbl+=bal;
+    const bc=st==="Paid"?"b-paid":st==="Partial"?"b-partial":st==="Vacated"?"b-vacated":"b-pending";
+    const isExp=expandedTenant===t.id;
+    html+=`<tr class="${isExp?"":""}">
+      <td><button class="icon-btn" onclick="toggleTenantRow(${t.id})" title="Expand">${isExp?"▼":"▶"}</button></td>
+      <td><strong>${esc(t.name)}</strong></td><td>${esc(t.room)}</td><td>${esc(t.regNo)}</td><td>${esc(t.phone)||"—"}</td>
+      <td class="right num">${INR(t.rent)}</td><td class="right num">${INR(billed)}</td><td class="right num money-pos">${INR(paid)}</td>
+      <td class="right num ${bal>0?"money-neg":""}">${INR(bal)}</td>
+      <td><span class="badge ${bc}">${st}</span></td>
+      <td><button class="icon-btn" onclick="editTenant(${t.id})" title="Edit">✏️</button> <button class="icon-btn del" onclick="deleteTenant(${t.id})" title="Delete">🗑</button></td></tr>`;
+    if(isExp){
+      const bills=db.bills.filter(b=>b.tenantId===t.id).sort((a,b)=>b.month.localeCompare(a.month));
+      const pays=db.payments.filter(p=>p.tenantId===t.id).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+      html+=`<tr class="history-row"><td colspan="11"><div class="history-inner">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><strong style="font-size:.78rem">Bills</strong><table><thead><tr><th>Month</th><th class="right">Amount</th></tr></thead><tbody>
+            ${t.openingDue>0?`<tr><td>Opening due</td><td class="right">${INR(t.openingDue)}</td></tr>`:""}
+            ${bills.map(b=>`<tr><td>${fmtMonth(b.month)}</td><td class="right">${INR(b.amount)}</td></tr>`).join("")}
+          </tbody></table></div>
+          <div><strong style="font-size:.78rem">Payments</strong><table><thead><tr><th>Date</th><th>For</th><th>Mode</th><th class="right">Amt</th></tr></thead><tbody>
+            ${pays.length?pays.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${fmtMonth(p.month)}</td><td>${esc(p.mode||"")}</td><td class="right money-pos">${INR(p.amount)}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">None</td></tr>`}
+          </tbody></table></div>
+        </div>
+      </div></td></tr>`;
+    }
+  });
+  tbody.innerHTML=html;
+  $("tenantFoot").innerHTML=`<tr><td colspan="6"></td><td class="right">${INR(tb)}</td><td class="right money-pos">${INR(tp)}</td><td class="right ${tbl>0?"money-neg":""}">${INR(tbl)}</td><td colspan="2"></td></tr>`;
+}
+
+function toggleTenantRow(id){expandedTenant=expandedTenant===id?null:id;renderTenants()}
+
+$("btnAddTenant").addEventListener("click",()=>{
+  $("tmId").value="";$("tmTitle").textContent="Add tenant";
+  $("tmName").value="";$("tmPhone").value="";$("tmReg").value="";$("tmRent").value="5500";$("tmOldDue").value="0";$("tmJoin").value=todayISO();$("tmStatus").value="active";$("tmRemarks").value="";
+  populateRoomSelect();openModal("ovTenant");
+});
+
+function editTenant(id){
+  const t=getTenant(id);if(!t)return;
+  $("tmId").value=t.id;$("tmTitle").textContent="Edit tenant";
+  $("tmName").value=t.name;$("tmPhone").value=t.phone;$("tmReg").value=t.regNo;$("tmRent").value=t.rent;$("tmOldDue").value=t.openingDue;$("tmJoin").value=t.joinDate||"";$("tmStatus").value=t.status;$("tmRemarks").value=t.remarks||"";
+  populateRoomSelect(t.room);openModal("ovTenant");
+}
+
+function deleteTenant(id){
+  const t=getTenant(id);if(!t)return;
+  if(!confirm(`Delete "${t.name}" and all their bills/payments? This cannot be undone.`))return;
+  db.tenants=db.tenants.filter(x=>x.id!==id);
+  db.bills=db.bills.filter(b=>b.tenantId!==id);
+  db.payments=db.payments.filter(p=>p.tenantId!==id);
+  save();toast(`Deleted ${t.name}`);renderAll();
+}
+
+function populateRoomSelect(current){
+  $("tmRoom").innerHTML=db.rooms.sort((a,b)=>String(a.no).localeCompare(String(b.no),undefined,{numeric:true})).map(r=>{
+    const occ=roomOccupants(r.no).length;
+    return`<option value="${esc(r.no)}" ${String(r.no)===String(current)?"selected":""}>${r.no} (${occ}/${r.capacity} beds)</option>`;
+  }).join("");
+}
+
+$("tmSave").addEventListener("click",()=>{
+  const name=$("tmName").value.trim();
+  const phone=$("tmPhone").value.trim();
+  const room=$("tmRoom").value;
+  const regNo=$("tmReg").value.trim();
+  const rent=+$("tmRent").value||0;
+  const openingDue=+$("tmOldDue").value||0;
+  const joinDate=$("tmJoin").value;
+  const status=$("tmStatus").value;
+  const remarks=$("tmRemarks").value.trim();
+  if(!name){toast("Name is required","err");return}
+  if(!room){toast("Select a room","err");return}
+  if(rent<=0){toast("Rent must be > 0","err");return}
+
+  const existId=+$("tmId").value;
+  if(existId){
+    const t=getTenant(existId);if(!t)return;
+    Object.assign(t,{name,phone,room,regNo,rent,openingDue,joinDate,status,remarks});
+    toast(`Updated ${name}`);
+  }else{
+    db.tenants.push({id:nextId(db.tenants),name,phone,room,regNo,rent,openingDue,joinDate,status,remarks});
+    toast(`Added ${name}`);
+  }
+  save();closeModal("ovTenant");renderAll();
+});
+
+["tSearch","tRoomF","tStatusF","tSort"].forEach(id=>$(id).addEventListener(id==="tSearch"?"input":"change",renderTenants));
+
+/* ============================================================
+   PAYMENTS
+============================================================ */
+function renderPayments(){
+  // Populate tenant dropdown
+  const active=db.tenants.filter(t=>t.status==="active").sort((a,b)=>a.name.localeCompare(b.name));
+  $("pTenant").innerHTML='<option value="">— select —</option>'+active.map(t=>`<option value="${t.id}">${esc(t.name)} (Room ${esc(t.room)}) — bal ${INR(tenantBalance(t))}</option>`).join("");
+  $("pDate").value=$("pDate").value||todayISO();
+  $("pMonth").value=$("pMonth").value||thisMonth();
+  $("billMonth").value=$("billMonth").value||thisMonth();
+
+  // Payment month filter
+  const months=["all",...allMonths().reverse()];
+  const curF=$("payMonthF").value||"all";
+  $("payMonthF").innerHTML=months.map(m=>`<option value="${m}" ${m===curF?"selected":""}>${m==="all"?"All months":fmtMonth(m)}</option>`).join("");
+
+  // Payment history table
+  let pays=[...db.payments].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  if(curF!=="all")pays=pays.filter(p=>p.month===curF);
+  const total=pays.reduce((s,p)=>s+(+p.amount||0),0);
+
+  if(!pays.length){$("payBody").innerHTML="";$("payFoot").innerHTML="";$("payEmpty").style.display="";return}
+  $("payEmpty").style.display="none";
+  $("payBody").innerHTML=pays.map(p=>{const t=getTenant(p.tenantId);return`<tr>
+    <td>${fmtDate(p.date)}</td><td>${esc(t?t.name:"?")}</td><td>${esc(t?t.room:"")}</td>
+    <td>${fmtMonth(p.month)}</td><td>${esc(p.mode||"")}</td><td>${esc(p.note||"")}</td>
+    <td class="right num money-pos">${INR(p.amount)}</td>
+    <td><button class="icon-btn del" onclick="deletePayment(${p.id})" title="Delete">🗑</button></td>
+  </tr>`}).join("");
+  $("payFoot").innerHTML=`<tr><td colspan="6">Total (${pays.length} payments)</td><td class="right money-pos">${INR(total)}</td><td></td></tr>`;
+}
+
+$("btnAddPayment").addEventListener("click",()=>{
+  const tid=+$("pTenant").value;
+  const amount=+$("pAmount").value||0;
+  const date=$("pDate").value;
+  const month=$("pMonth").value;
+  const mode=$("pMode").value;
+  const note=$("pNote").value.trim();
+  if(!tid){toast("Select a tenant","err");return}
+  if(amount<=0){toast("Amount must be > 0","err");return}
+  if(!date){toast("Select payment date","err");return}
+  if(!month){toast("Select the month this payment applies to","err");return}
+  db.payments.push({id:nextId(db.payments),tenantId:tid,amount,date,month,mode,note});
+  const t=getTenant(tid);
+  toast(`${INR(amount)} payment saved for ${t?t.name:"tenant"}`);
+  $("pAmount").value="";$("pNote").value="";
+  save();renderAll();
+});
+
+$("pTenant").addEventListener("change",()=>{
+  const t=getTenant(+$("pTenant").value);
+  $("pBalanceHint").textContent=t?`Current balance: ${INR(tenantBalance(t))}`:"";
+});
+
+function deletePayment(id){
+  if(!confirm("Delete this payment?"))return;
+  db.payments=db.payments.filter(p=>p.id!==id);
+  save();toast("Payment deleted");renderAll();
+}
+
+$("payMonthF").addEventListener("change",renderPayments);
+
+// Generate bills
+$("btnGenBills").addEventListener("click",()=>{
+  const month=$("billMonth").value;
+  if(!month){toast("Select a month","err");return}
+  const active=db.tenants.filter(t=>t.status==="active");
+  let count=0,skipped=0;
+  active.forEach(t=>{
+    if(db.bills.some(b=>b.tenantId===t.id&&b.month===month)){skipped++;return}
+    db.bills.push({id:nextId(db.bills),tenantId:t.id,month,amount:+t.rent||0});
+    count++;
+  });
+  if(count>0){save();toast(`${count} bills generated for ${fmtMonth(month)}`);}
+  else toast(`All ${skipped} active tenants already billed for ${fmtMonth(month)}`,"err");
+  $("billSummary").textContent=`${count} new bills, ${skipped} already existed.`;
+  renderAll();
+});
+
+/* ============================================================
+   ROOMS
+============================================================ */
+function renderRooms(){
+  const totalBeds=db.rooms.reduce((s,r)=>s+(+r.capacity||0),0);
+  const totalOcc=db.tenants.filter(t=>t.status==="active").length;
+  const vacant=Math.max(0,totalBeds-totalOcc);
+  const fullRooms=db.rooms.filter(r=>roomOccupants(r.no).length>=r.capacity).length;
+
+  $("roomKpis").innerHTML=`
+    <div class="kpi"><div class="v">${db.rooms.length}</div><div class="l">Total rooms</div></div>
+    <div class="kpi green"><div class="v">${totalBeds}</div><div class="l">Total beds</div></div>
+    <div class="kpi amber"><div class="v">${totalOcc}</div><div class="l">Occupied beds</div></div>
+    <div class="kpi"><div class="v">${vacant}</div><div class="l">Vacant beds</div></div>
+    <div class="kpi red"><div class="v">${fullRooms}</div><div class="l">Full rooms</div></div>
+  `;
+
+  $("roomGrid").innerHTML=db.rooms.sort((a,b)=>String(a.no).localeCompare(String(b.no),undefined,{numeric:true})).map(r=>{
+    const occ=roomOccupants(r.no);
+    const isFull=occ.length>=r.capacity;
+    const bedsHtml=Array.from({length:r.capacity},(_,i)=>{
+      const t=occ[i];
+      if(!t)return`<div class="bed" title="Vacant"></div>`;
+      const hasDue=tenantBalance(t)>0;
+      return`<div class="bed ${hasDue?"due":"full"}" title="${esc(t.name)}${hasDue?" — "+INR(tenantBalance(t))+" due":""}">✓</div>`;
+    }).join("");
+    const occList=occ.map(t=>`${esc(t.name)}${tenantBalance(t)>0?" <span style='color:var(--bad)'>"+INR(tenantBalance(t))+"</span>":""}`).join("<br>");
+    return`<div class="roomcard" onclick="editRoom('${esc(r.no)}')">
+      <h3>Room ${esc(r.no)}</h3><div class="cap">${occ.length} / ${r.capacity} beds</div>
+      <div class="tag ${isFull?"fullr":"free"}">${isFull?"FULL":`${r.capacity-occ.length} FREE`}</div>
+      <div class="beds">${bedsHtml}</div>
+      <div class="occ-list">${occList||"<em>Empty</em>"}</div>
+    </div>`;
+  }).join("");
+}
+
+$("btnAddRoom").addEventListener("click",()=>{
+  $("rmOld").value="";$("rmTitle").textContent="Add room";$("rmNo").value="";$("rmCap").value="4";$("rmDelete").style.display="none";
+  openModal("ovRoom");
+});
+
+function editRoom(no){
+  const r=db.rooms.find(x=>String(x.no)===String(no));if(!r)return;
+  $("rmOld").value=r.no;$("rmTitle").textContent="Edit room "+r.no;$("rmNo").value=r.no;$("rmCap").value=r.capacity;
+  $("rmDelete").style.display=roomOccupants(r.no).length?"none":"";
+  openModal("ovRoom");
+}
+
+$("rmSave").addEventListener("click",()=>{
+  const no=$("rmNo").value.trim();
+  const cap=+$("rmCap").value||0;
+  if(!no){toast("Room number required","err");return}
+  if(cap<1){toast("Capacity must be ≥ 1","err");return}
+  const oldNo=$("rmOld").value;
+  if(oldNo){
+    const r=db.rooms.find(x=>String(x.no)===String(oldNo));if(!r)return;
+    if(no!==oldNo&&db.rooms.some(x=>String(x.no)===no)){toast("Room "+no+" already exists","err");return}
+    if(no!==oldNo){db.tenants.filter(t=>String(t.room)===String(oldNo)).forEach(t=>t.room=no)}
+    r.no=no;r.capacity=cap;
+    toast("Room "+no+" updated");
+  }else{
+    if(db.rooms.some(x=>String(x.no)===no)){toast("Room "+no+" already exists","err");return}
+    db.rooms.push({no,capacity:cap});
+    toast("Room "+no+" added");
+  }
+  save();closeModal("ovRoom");renderAll();
+});
+
+$("rmDelete").addEventListener("click",()=>{
+  const no=$("rmOld").value;
+  if(roomOccupants(no).length){toast("Cannot delete — room has active tenants","err");return}
+  if(!confirm("Delete room "+no+"?"))return;
+  db.rooms=db.rooms.filter(r=>String(r.no)!==String(no));
+  save();closeModal("ovRoom");toast("Room deleted");renderAll();
+});
+
+/* ============================================================
+   REPORTS
+============================================================ */
+let reportData=null,reportHeaders=null,reportTitle="";
+
+$("rType").addEventListener("change",()=>{
+  const v=$("rType").value;
+  $("rMonthWrap").style.display=(v==="monthly"||v==="payments")?"":"none";
+  $("rYearWrap").style.display=v==="yearly"?"":"none";
+  if(v==="yearly"){$("rYear").innerHTML=allYears().map(y=>`<option>${y}</option>`).join("")}
+});
+$("rMonth").value=thisMonth();
+
+$("btnRunReport").addEventListener("click",()=>{
+  const type=$("rType").value;
+  const month=$("rMonth").value;
+  const year=$("rYear").value;
+  let rows=[],headers=[];
+
+  if(type==="monthly"){
+    if(!month){toast("Select a month","err");return}
+    headers=["Name","Room","Reg","Rent","Opening Due","Billed","Paid This Month","Total Paid","Balance","Status"];
+    reportTitle=`Monthly Statement — ${fmtMonth(month)}`;
+    const active=db.tenants.filter(t=>t.status==="active"||db.bills.some(b=>b.tenantId===t.id&&b.month===month));
+    active.sort((a,b)=>String(a.room).localeCompare(String(b.room),undefined,{numeric:true}));
+    rows=active.map(t=>{
+      const billed=tenantBilled(t),paid=tenantPaid(t),bal=billed-paid;
+      const paidThisMonth=paidFor(t,month);
+      const billedThisMonth=billFor(t,month);
+      return[t.name,t.room,t.regNo,t.rent,t.openingDue,billed,paidThisMonth,paid,bal,tenantStatus(t)];
+    });
+  }else if(type==="yearly"){
+    if(!year){toast("Select a year","err");return}
+    headers=["Month","Billed","Collected","Pending","Tenants Billed"];
+    reportTitle=`Yearly Summary — ${year}`;
+    const months=allMonths().filter(m=>m.startsWith(year));
+    rows=months.map(m=>{
+      const billed=db.bills.filter(b=>b.month===m).reduce((s,b)=>s+(+b.amount||0),0);
+      const paid=db.payments.filter(p=>p.month===m).reduce((s,p)=>s+(+p.amount||0),0);
+      const count=new Set(db.bills.filter(b=>b.month===m).map(b=>b.tenantId)).size;
+      return[fmtMonth(m),billed,paid,billed-paid,count];
+    });
+    // Totals row
+    const tBilled=rows.reduce((s,r)=>s+r[1],0);
+    const tPaid=rows.reduce((s,r)=>s+r[2],0);
+    rows.push(["TOTAL",tBilled,tPaid,tBilled-tPaid,""]);
+  }else if(type==="paid"){
+    headers=["Name","Room","Reg","Total Billed","Total Paid","Balance","Status"];
+    reportTitle="Paid Tenants — Fully Settled";
+    rows=db.tenants.filter(t=>tenantStatus(t)==="Paid"&&t.status==="active").sort((a,b)=>a.name.localeCompare(b.name)).map(t=>[t.name,t.room,t.regNo,tenantBilled(t),tenantPaid(t),tenantBalance(t),"Paid"]);
+  }else if(type==="pending"){
+    headers=["Name","Room","Reg","Rent","Total Billed","Total Paid","Balance","Status"];
+    reportTitle="Pending / Balance Dues";
+    rows=db.tenants.filter(t=>t.status==="active"&&tenantBalance(t)>0).sort((a,b)=>tenantBalance(b)-tenantBalance(a)).map(t=>[t.name,t.room,t.regNo,t.rent,tenantBilled(t),tenantPaid(t),tenantBalance(t),tenantStatus(t)]);
+    // Totals row
+    const tBal=rows.reduce((s,r)=>s+r[6],0);
+    rows.push(["TOTAL","","","",rows.reduce((s,r)=>s+r[4],0),rows.reduce((s,r)=>s+r[5],0),tBal,""]);
+  }else if(type==="all"){
+    headers=["Name","Room","Reg","Phone","Rent","Opening Due","Total Billed","Total Paid","Balance","Status","Remarks"];
+    reportTitle="All Tenants — Full Position";
+    rows=db.tenants.sort((a,b)=>String(a.room).localeCompare(String(b.room),undefined,{numeric:true})).map(t=>[t.name,t.room,t.regNo,t.phone,t.rent,t.openingDue,tenantBilled(t),tenantPaid(t),tenantBalance(t),tenantStatus(t),t.remarks]);
+  }else if(type==="payments"){
+    headers=["Date","Tenant","Room","For Month","Mode","Note","Amount"];
+    reportTitle=month?`Payments Register — ${fmtMonth(month)}`:"Payments Register — All";
+    let pays=[...db.payments].sort((a,b)=>b.date.localeCompare(a.date));
+    if(month)pays=pays.filter(p=>p.month===month);
+    rows=pays.map(p=>{const t=getTenant(p.tenantId);return[p.date,t?t.name:"?",t?t.room:"",fmtMonth(p.month),p.mode||"",p.note||"",p.amount]});
+    rows.push(["TOTAL","","","","","",rows.reduce((s,r)=>s+r[6],0)]);
+  }
+
+  reportData=rows;reportHeaders=headers;
+  $("rTitle").textContent=reportTitle;
+
+  // Render table
+  const moneyIdx=headers.map((h,i)=>h.match(/rent|billed|paid|balance|pending|collected|amount|opening|due/i)?i:-1).filter(i=>i>=0);
+  let html=`<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach((r,ri)=>{
+    const isTotal=r[0]==="TOTAL";
+    html+=`<tr${isTotal?' style="font-weight:700;border-top:2px solid var(--ink)"':""}>`;
+    r.forEach((c,ci)=>{
+      const isMoney=moneyIdx.includes(ci);
+      const cls=isMoney?"right num":"";
+      const val=isMoney&&typeof c==="number"?INR(c):esc(String(c??""));
+      const color=isMoney&&typeof c==="number"?(c>0&&headers[ci].match(/balance|pending/i)?"money-neg":""):"";
+      html+=`<td class="${cls} ${color}">${val}</td>`;
+    });
+    html+="</tr>";
+  });
+  html+="</tbody></table>";
+  $("reportTableWrap").innerHTML=html;
+});
+
+// Excel export
+$("btnRepXlsx").addEventListener("click",()=>{
+  if(!reportData||!reportData.length){toast("Generate a report first","err");return}
+  const ws=XLSX.utils.aoa_to_sheet([reportHeaders,...reportData]);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Report");
+  XLSX.writeFile(wb,`Sridevi_${reportTitle.replace(/[^a-zA-Z0-9]/g,"_")}.xlsx`);
+  toast("Excel downloaded");
+});
+
+// CSV export
+$("btnRepCsv").addEventListener("click",()=>{
+  if(!reportData||!reportData.length){toast("Generate a report first","err");return}
+  const csv=[reportHeaders,...reportData].map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`Sridevi_${reportTitle.replace(/[^a-zA-Z0-9]/g,"_")}.csv`;a.click();
+  toast("CSV downloaded");
+});
+
+// Print
+$("btnRepPrint").addEventListener("click",()=>{
+  if(!reportData||!reportData.length){toast("Generate a report first","err");return}
+  const moneyIdx=reportHeaders.map((h,i)=>h.match(/rent|billed|paid|balance|pending|collected|amount|opening|due/i)?i:-1).filter(i=>i>=0);
+  let html=`<h2>Sridevi Women's Hostel</h2><div class="psub">${esc(reportTitle)} · Printed ${new Date().toLocaleString("en-IN")}</div>`;
+  html+=`<table><thead><tr>${reportHeaders.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>`;
+  reportData.forEach(r=>{
+    html+="<tr>";r.forEach((c,ci)=>{
+      const isMoney=moneyIdx.includes(ci);
+      html+=`<td class="${isMoney?"right":""}">${isMoney&&typeof c==="number"?INR(c):esc(String(c??""))}</td>`;
+    });html+="</tr>";
+  });
+  html+="</tbody></table>";
+  $("printArea").innerHTML=html;
+  setTimeout(()=>window.print(),200);
+});
+
+/* ============================================================
+   BACKUP & RESTORE
+============================================================ */
+$("btnBackup").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=`Sridevi_Backup_${todayISO()}.json`;a.click();
+  toast("Backup downloaded");
+});
+
+$("btnRestore").addEventListener("click",()=>{
+  const file=$("restoreFile").files[0];
+  if(!file){toast("Select a backup file first","err");return}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!d.tenants||!d.rooms||!d.bills||!d.payments)throw new Error("Invalid format");
+      if(!confirm(`Restore ${d.tenants.length} tenants, ${d.rooms.length} rooms, ${d.bills.length} bills, ${d.payments.length} payments? Current data will be replaced.`))return;
+      db=d;save();toast("Data restored successfully");renderAll();
+    }catch(err){toast("Invalid backup file: "+err.message,"err")}
+  };
+  reader.readAsText(file);
+});
+
+$("btnSample").addEventListener("click",()=>{
+  if(!confirm("Load sample data? Current data will be replaced."))return;
+  db=JSON.parse(JSON.stringify(SEED));save();toast("Sample data loaded");renderAll();
+});
+
+$("btnWipe").addEventListener("click",()=>{
+  if(!confirm("ERASE ALL DATA? This cannot be undone!"))return;
+  if(!confirm("Are you really sure? Everything will be deleted."))return;
+  db={tenants:[],rooms:[],bills:[],payments:[]};save();toast("All data erased");renderAll();
+});
+
+/* ============================================================
+   RENDER ALL + INIT
+============================================================ */
+function renderAll(){
+  const now=new Date();
+  $("todayLbl").textContent=now.toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  $("fyLbl").textContent=now.getMonth()>=3?`FY ${now.getFullYear()}–${now.getFullYear()+1}`:`FY ${now.getFullYear()-1}–${now.getFullYear()}`;
+  $("footCount").textContent=`${db.tenants.length} tenants · ${db.rooms.length} rooms · ${db.payments.length} payments`;
+
+  const active=document.querySelector(".tabpane.active");
+  if(!active)return;
+  const tab=active.id.replace("pane-","");
+  if(tab==="dash")renderDashboard();
+  else if(tab==="tenants")renderTenants();
+  else if(tab==="payments")renderPayments();
+  else if(tab==="rooms")renderRooms();
+}
+
+renderAll();
+</script>
+</body>
+</html>
